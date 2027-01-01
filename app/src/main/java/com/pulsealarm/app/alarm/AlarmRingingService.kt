@@ -153,9 +153,14 @@ class AlarmRingingService : Service() {
             startVibration()
         }
 
-        // Launch full-screen ringing screen directly too
+        // Launch full-screen ringing screen directly (exempt via setAlarmClock / Appear on top)
         val fullScreenIntent = Intent(this, AlarmRingingActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_NO_USER_ACTION
+            )
             putExtra(EXTRA_LABEL, currentLabel)
             putExtra(EXTRA_TOTAL_SECONDS, totalDurationSeconds)
             putExtra(EXTRA_REMAINING_MILLIS, remainingMillis)
@@ -163,9 +168,18 @@ class AlarmRingingService : Service() {
             putExtra(EXTRA_SNOOZE_SECONDS, currentSnoozeSeconds)
         }
         try {
-            startActivity(fullScreenIntent)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val options = android.app.ActivityOptions.makeBasic()
+                    .setPendingIntentBackgroundActivityStartMode(
+                        android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                    )
+                    .toBundle()
+                startActivity(fullScreenIntent, options)
+            } else {
+                startActivity(fullScreenIntent)
+            }
         } catch (_: Exception) {
-            // Notification fullScreenIntent handles restricted background launches
+            // Notification fullScreenIntent handles fallback launch
         }
 
         broadcastState(isRinging = true)

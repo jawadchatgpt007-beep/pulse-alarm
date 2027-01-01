@@ -184,12 +184,29 @@ class SettingsActivity : AppCompatActivity() {
             ).show()
         }
 
+        // Persistent "Appear on top" permission (stays ON after closing app on Samsung One UI)
+        binding.btnOverlayPerm.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.fromParts("package", packageName, null)
+                )
+                try {
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    openAppDetails()
+                }
+            } else {
+                openAppDetails()
+            }
+        }
+
         // Full-screen intent permission (Android 14+)
         binding.btnFullScreenPerm.setOnClickListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                    Uri.parse("package:$packageName")
+                    Uri.fromParts("package", packageName, null)
                 )
                 try {
                     startActivity(intent)
@@ -225,7 +242,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun openAppDetails() {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = Uri.parse("package:$packageName")
+            data = Uri.fromParts("package", packageName, null)
         }
         startActivity(intent)
     }
@@ -237,6 +254,10 @@ class SettingsActivity : AppCompatActivity() {
 
         val notifOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             nm.areNotificationsEnabled()
+        } else true
+
+        val overlayOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Settings.canDrawOverlays(this)
         } else true
 
         val fullScreenOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -251,16 +272,26 @@ class SettingsActivity : AppCompatActivity() {
             pm.isIgnoringBatteryOptimizations(packageName)
         } else true
 
+        val lockScreenReady = overlayOk || fullScreenOk
+
         fun mark(ok: Boolean, text: String) = if (ok) "✓ $text" else "⚠ $text"
+
+        val lockPopupLine = when {
+            overlayOk && fullScreenOk -> "Lock-screen popup: Ready (Appear on top + Full-screen)"
+            overlayOk -> "Lock-screen popup: Ready (Appear on top stays ON)"
+            fullScreenOk -> "Lock-screen popup: Allowed (tap Appear on top if Samsung resets it)"
+            else -> "Lock-screen popup: Off (tap Appear on top below)"
+        }
 
         binding.tvPermissionStatus.text = listOf(
             mark(notifOk, "Notifications: ${if (notifOk) "Allowed" else "Blocked"}"),
-            mark(fullScreenOk, "Lock-screen full view: ${if (fullScreenOk) "Allowed" else "Off (tap below to allow)"}"),
+            mark(lockScreenReady, lockPopupLine),
             mark(exactOk, "Exact alarms: ${if (exactOk) "Allowed" else "Off"}"),
             mark(batteryUnrestricted, "Battery: ${if (batteryUnrestricted) "Unrestricted" else "Optimized (may delay on Samsung)"}")
         ).joinToString("\n")
 
-        binding.btnFullScreenPerm.visibility = if (fullScreenOk) View.GONE else View.VISIBLE
+        binding.btnOverlayPerm.visibility = if (overlayOk) View.GONE else View.VISIBLE
+        binding.btnFullScreenPerm.visibility = if (fullScreenOk || overlayOk) View.GONE else View.VISIBLE
         binding.btnBatterySettings.visibility = if (batteryUnrestricted) View.GONE else View.VISIBLE
     }
 

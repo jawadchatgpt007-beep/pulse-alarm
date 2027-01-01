@@ -657,15 +657,27 @@
                         android:textSize="13sp" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnFullScreenPerm"
+                        android:id="@+id/btnOverlayPerm"
                         style="@style/Widget.Material3.Button.UnelevatedButton"
                         android:layout_width="match_parent"
                         android:layout_height="46dp"
                         android:layout_marginTop="12dp"
-                        android:text="Allow Full-Screen Alarms on Lock Screen"
+                        android:text="Allow &quot;Appear on top&quot; (Permanent Fix)"
                         android:textColor="@color/white"
                         android:visibility="gone"
                         app:backgroundTint="@color/accent_primary"
+                        app:cornerRadius="16dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFullScreenPerm"
+                        style="@style/Widget.Material3.Button.UnelevatedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="8dp"
+                        android:text="Allow Full-Screen Alarms on Lock Screen"
+                        android:textColor="@color/text_primary"
+                        android:visibility="gone"
+                        app:backgroundTint="@color/bg_surface_elevated"
                         app:cornerRadius="16dp" />
 
                     <com.google.android.material.button.MaterialButton
