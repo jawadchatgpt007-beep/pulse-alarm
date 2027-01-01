@@ -154,7 +154,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 app:cardBackgroundColor="@color/bg_surface"
-                app:cardCornerRadius="18dp"
+                app:cardCornerRadius="22dp"
                 app:strokeColor="@color/bg_surface_stroke"
                 app:strokeWidth="1dp">
 
@@ -248,7 +248,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 app:cardBackgroundColor="@color/bg_surface"
-                app:cardCornerRadius="18dp"
+                app:cardCornerRadius="22dp"
                 app:strokeColor="@color/bg_surface_stroke"
                 app:strokeWidth="1dp">
 
@@ -372,7 +372,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 app:cardBackgroundColor="@color/bg_surface"
-                app:cardCornerRadius="18dp"
+                app:cardCornerRadius="22dp"
                 app:strokeColor="@color/bg_surface_stroke"
                 app:strokeWidth="1dp">
 
@@ -430,7 +430,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 app:cardBackgroundColor="@color/bg_surface"
-                app:cardCornerRadius="18dp"
+                app:cardCornerRadius="22dp"
                 app:strokeColor="@color/bg_surface_stroke"
                 app:strokeWidth="1dp">
 
@@ -481,7 +481,7 @@
             android:layout_weight="1"
             android:text="@string/cancel"
             android:textColor="@color/text_primary"
-            app:cornerRadius="16dp"
+            app:cornerRadius="22dp"
             app:strokeColor="@color/bg_surface_stroke" />
 
         <com.google.android.material.button.MaterialButton
@@ -491,9 +491,9 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:text="@string/save"
-            android:textColor="@color/bg_primary"
+            android:textColor="@color/white"
             android:textStyle="bold"
             app:backgroundTint="@color/accent_primary"
-            app:cornerRadius="16dp" />
+            app:cornerRadius="24dp" />
     </LinearLayout>
 </LinearLayout>

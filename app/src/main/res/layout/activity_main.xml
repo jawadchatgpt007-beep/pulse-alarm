@@ -38,7 +38,7 @@
                 android:text="@string/settings"
                 android:textColor="@color/text_primary"
                 app:backgroundTint="@color/bg_surface_elevated"
-                app:cornerRadius="14dp"
+                app:cornerRadius="18dp"
                 app:icon="@drawable/ic_settings"
                 app:iconTint="@color/accent_primary"
                 app:strokeColor="@color/bg_surface_stroke"
@@ -148,9 +148,9 @@
         android:layout_marginEnd="20dp"
         android:layout_marginBottom="24dp"
         android:text="@string/add_alarm"
-        android:textColor="@color/bg_primary"
+        android:textColor="@color/white"
         app:backgroundTint="@color/accent_primary"
         app:icon="@drawable/ic_add"
-        app:iconTint="@color/bg_primary" />
+        app:iconTint="@color/white" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

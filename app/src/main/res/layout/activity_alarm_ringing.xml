@@ -89,14 +89,14 @@
         android:layout_width="match_parent"
         android:layout_height="60dp"
         android:text="@string/dismiss"
-        android:textColor="@color/bg_primary"
+        android:textColor="@color/white"
         android:textSize="17sp"
         android:textStyle="bold"
         app:backgroundTint="@color/accent_primary"
-        app:cornerRadius="18dp"
+        app:cornerRadius="24dp"
         app:icon="@drawable/ic_stop"
         app:iconGravity="textStart"
-        app:iconTint="@color/bg_primary" />
+        app:iconTint="@color/white" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSnooze"
@@ -107,7 +107,7 @@
         android:text="Snooze 5 min"
         android:textColor="@color/text_primary"
         android:textSize="15sp"
-        app:cornerRadius="16dp"
+        app:cornerRadius="22dp"
         app:strokeColor="@color/bg_surface_stroke" />
 
 </LinearLayout>
