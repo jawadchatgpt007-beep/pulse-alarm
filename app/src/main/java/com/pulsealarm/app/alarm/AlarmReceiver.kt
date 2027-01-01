@@ -77,7 +77,19 @@ class AlarmReceiver : BroadcastReceiver() {
             putExtra(AlarmScheduler.EXTRA_SNOOZE_ENABLED, snoozeEnabled)
             putExtra(AlarmScheduler.EXTRA_SNOOZE_SECONDS, snoozeSeconds.coerceIn(AppPreferences.MIN_SNOOZE_SECONDS, AppPreferences.MAX_SNOOZE_SECONDS))
         }
-        ContextCompat.startForegroundService(context, serviceIntent)
+        val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        val handoffLock = pm.newWakeLock(
+            android.os.PowerManager.PARTIAL_WAKE_LOCK,
+            "PulseAlarm::ReceiverHandoff"
+        ).apply {
+            setReferenceCounted(false)
+            acquire(15_000L)
+        }
+        try {
+            ContextCompat.startForegroundService(context, serviceIntent)
+        } catch (_: Exception) {
+            if (handoffLock.isHeld) handoffLock.release()
+        }
     }
 
     companion object {

@@ -6,14 +6,20 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.Ringtone
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -27,8 +33,12 @@ class AlarmRingingService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var mediaPlayer: MediaPlayer? = null
+    private var fallbackRingtone: Ringtone? = null
+    private var audioManager: AudioManager? = null
+    private var audioFocusRequest: AudioFocusRequest? = null
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    private var screenWakeLock: PowerManager.WakeLock? = null
 
     private var currentAlarmId: Int = -1
     private var currentLabel: String = "Alarm"
@@ -123,10 +133,18 @@ class AlarmRingingService : Service() {
         remainingMillis = totalDurationSeconds * 1000L
         endTimestampMillis = System.currentTimeMillis() + remainingMillis
 
-        acquireWakeLock(remainingMillis + 5_000L)
+        acquireWakeLock(remainingMillis + 10_000L)
 
         val notification = buildForegroundNotification()
-        startForeground(NOTIFICATION_ID, notification)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
 
         if (currentSoundEnabled) {
             startAudio()
@@ -164,10 +182,25 @@ class AlarmRingingService : Service() {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
 
-        fun tryPlay(uri: Uri?): Boolean {
+        // Request alarm audio focus so music/calls duck cleanly while ringing
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(audioAttrs)
+                .setAcceptsDelayedFocusGain(false)
+                .build()
+            audioFocusRequest = req
+            try {
+                audioManager?.requestAudioFocus(req)
+            } catch (_: Exception) {
+            }
+        }
+
+        fun tryPlayMediaPlayer(uri: Uri?): Boolean {
             if (uri == null) return false
             return try {
                 mediaPlayer = MediaPlayer().apply {
+                    setWakeMode(this@AlarmRingingService, PowerManager.PARTIAL_WAKE_LOCK)
                     setAudioAttributes(audioAttrs)
                     setDataSource(this@AlarmRingingService, uri)
                     isLooping = true
@@ -182,8 +215,21 @@ class AlarmRingingService : Service() {
             }
         }
 
-        if (!tryPlay(primaryUri) && primaryUri != fallbackUri) {
-            tryPlay(fallbackUri)
+        if (tryPlayMediaPlayer(primaryUri)) return
+        if (primaryUri != fallbackUri && tryPlayMediaPlayer(fallbackUri)) return
+
+        // Final fallback via RingtoneManager in case MediaPlayer cannot open a protected URI while locked
+        try {
+            val rtUri = primaryUri ?: fallbackUri ?: return
+            fallbackRingtone = RingtoneManager.getRingtone(this, rtUri)?.apply {
+                audioAttributes = audioAttrs
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    isLooping = true
+                }
+                play()
+            }
+        } catch (_: Exception) {
+            fallbackRingtone = null
         }
     }
 
@@ -197,11 +243,31 @@ class AlarmRingingService : Service() {
         }
 
         val pattern = longArrayOf(0, 600, 400, 600, 600)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
+        val effect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            VibrationEffect.createWaveform(pattern, 0)
         } else {
-            @Suppress("DEPRECATION")
-            vibrator?.vibrate(pattern, 0)
+            null
+        }
+
+        when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && effect != null -> {
+                val attrs = VibrationAttributes.Builder()
+                    .setUsage(VibrationAttributes.USAGE_ALARM)
+                    .build()
+                vibrator?.vibrate(effect, attrs)
+            }
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && effect != null -> {
+                val attrs = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+                @Suppress("DEPRECATION")
+                vibrator?.vibrate(effect, attrs)
+            }
+            else -> {
+                @Suppress("DEPRECATION")
+                vibrator?.vibrate(pattern, 0)
+            }
         }
     }
 
@@ -230,10 +296,34 @@ class AlarmRingingService : Service() {
         mediaPlayer = null
 
         try {
+            fallbackRingtone?.stop()
+        } catch (_: Exception) {
+        }
+        fallbackRingtone = null
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            audioFocusRequest?.let { req ->
+                try {
+                    audioManager?.abandonAudioFocusRequest(req)
+                } catch (_: Exception) {
+                }
+            }
+        }
+        audioFocusRequest = null
+
+        try {
             vibrator?.cancel()
         } catch (_: Exception) {
         }
         vibrator = null
+
+        try {
+            if (screenWakeLock?.isHeld == true) {
+                screenWakeLock?.release()
+            }
+        } catch (_: Exception) {
+        }
+        screenWakeLock = null
 
         try {
             if (wakeLock?.isHeld == true) {
@@ -254,6 +344,16 @@ class AlarmRingingService : Service() {
         ).apply {
             setReferenceCounted(false)
             acquire(timeoutMs)
+        }
+
+        // Briefly wake the locked screen so the alarm UI is immediately visible on Samsung/Android devices
+        @Suppress("DEPRECATION")
+        screenWakeLock = pm.newWakeLock(
+            PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+            "PulseAlarm::ScreenWake"
+        ).apply {
+            setReferenceCounted(false)
+            acquire(5_000L)
         }
     }
 

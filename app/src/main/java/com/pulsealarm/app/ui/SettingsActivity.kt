@@ -148,7 +148,7 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(browser)
         }
 
-        // Test alarm button
+        // Test alarm button (immediate)
         binding.btnTestAlarm.setOnClickListener {
             val secs = prefs.defaultRingDurationSeconds
             val intent = Intent(this, AlarmRingingService::class.java).apply {
@@ -163,13 +163,105 @@ class SettingsActivity : AppCompatActivity() {
             ContextCompat.startForegroundService(this, intent)
         }
 
+        // Delayed 5s test via AlarmManager so user can lock their phone and confirm lock-screen ringing
+        binding.btnTestLockedAlarm.setOnClickListener {
+            val secs = prefs.defaultRingDurationSeconds
+            AlarmScheduler.scheduleSnooze(
+                context = this,
+                alarmId = -998,
+                snoozeSeconds = 5,
+                label = "Lock-Screen Test (${secs}s)",
+                durationSeconds = secs,
+                ringtoneUri = prefs.defaultRingtoneUri,
+                vibrate = prefs.defaultVibrate,
+                soundEnabled = true,
+                snoozeEnabled = true
+            )
+            Toast.makeText(
+                this,
+                "Lock your phone now — alarm will ring in 5 seconds!",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+
+        // Full-screen intent permission (Android 14+)
+        binding.btnFullScreenPerm.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                    Uri.parse("package:$packageName")
+                )
+                try {
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    openAppDetails()
+                }
+            } else {
+                openAppDetails()
+            }
+        }
+
+        // Battery optimization settings (crucial for Samsung One UI)
+        binding.btnBatterySettings.setOnClickListener {
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (_: Exception) {
+                openAppDetails()
+            }
+        }
+
         // Permissions helper
         binding.btnFixPermissions.setOnClickListener {
-            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.parse("package:$packageName")
-            }
-            startActivity(intent)
+            openAppDetails()
         }
+
+        refreshReliabilityStatus()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshReliabilityStatus()
+    }
+
+    private fun openAppDetails() {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.parse("package:$packageName")
+        }
+        startActivity(intent)
+    }
+
+    private fun refreshReliabilityStatus() {
+        val nm = getSystemService(android.app.NotificationManager::class.java)
+        val pm = getSystemService(android.os.PowerManager::class.java)
+        val am = getSystemService(android.app.AlarmManager::class.java)
+
+        val notifOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            nm.areNotificationsEnabled()
+        } else true
+
+        val fullScreenOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            nm.canUseFullScreenIntent()
+        } else true
+
+        val exactOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            am.canScheduleExactAlarms()
+        } else true
+
+        val batteryUnrestricted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            pm.isIgnoringBatteryOptimizations(packageName)
+        } else true
+
+        fun mark(ok: Boolean, text: String) = if (ok) "✓ $text" else "⚠ $text"
+
+        binding.tvPermissionStatus.text = listOf(
+            mark(notifOk, "Notifications: ${if (notifOk) "Allowed" else "Blocked"}"),
+            mark(fullScreenOk, "Lock-screen full view: ${if (fullScreenOk) "Allowed" else "Off (tap below to allow)"}"),
+            mark(exactOk, "Exact alarms: ${if (exactOk) "Allowed" else "Off"}"),
+            mark(batteryUnrestricted, "Battery: ${if (batteryUnrestricted) "Unrestricted" else "Optimized (may delay on Samsung)"}")
+        ).joinToString("\n")
+
+        binding.btnFullScreenPerm.visibility = if (fullScreenOk) View.GONE else View.VISIBLE
+        binding.btnBatterySettings.visibility = if (batteryUnrestricted) View.GONE else View.VISIBLE
     }
 
     private fun setupDefaultSnoozeControls() {
