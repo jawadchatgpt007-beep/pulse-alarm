@@ -29,8 +29,9 @@ class AlarmRingingActivity : AppCompatActivity() {
             val label = intent.getStringExtra(AlarmRingingService.EXTRA_LABEL) ?: "Alarm"
             val total = intent.getIntExtra(AlarmRingingService.EXTRA_TOTAL_SECONDS, totalSeconds)
             val remaining = intent.getLongExtra(AlarmRingingService.EXTRA_REMAINING_MILLIS, 0L)
+            val snoozeEnabled = intent.getBooleanExtra(AlarmRingingService.EXTRA_SNOOZE_ENABLED, true)
             val snoozeSec = intent.getIntExtra(AlarmRingingService.EXTRA_SNOOZE_SECONDS, 300)
-            updateUi(label, total, remaining, snoozeSec)
+            updateUi(label, total, remaining, snoozeEnabled, snoozeSec)
         }
     }
 
@@ -47,8 +48,9 @@ class AlarmRingingActivity : AppCompatActivity() {
             AlarmRingingService.EXTRA_REMAINING_MILLIS,
             totalSeconds * 1000L
         )
+        val snoozeEnabled = intent.getBooleanExtra(AlarmRingingService.EXTRA_SNOOZE_ENABLED, true)
         val snoozeSec = intent.getIntExtra(AlarmRingingService.EXTRA_SNOOZE_SECONDS, 300)
-        updateUi(label, totalSeconds, remaining, snoozeSec)
+        updateUi(label, totalSeconds, remaining, snoozeEnabled, snoozeSec)
 
         binding.btnDismiss.setOnClickListener {
             val stopIntent = Intent(this, AlarmRingingService::class.java).apply {
@@ -94,9 +96,10 @@ class AlarmRingingActivity : AppCompatActivity() {
         super.onStop()
     }
 
-    private fun updateUi(label: String, totalSec: Int, remainingMs: Long, snoozeSec: Int) {
+    private fun updateUi(label: String, totalSec: Int, remainingMs: Long, snoozeEnabled: Boolean, snoozeSec: Int) {
         totalSeconds = totalSec.coerceAtLeast(1)
         binding.tvRingingLabel.text = label
+        binding.btnSnooze.visibility = if (snoozeEnabled) android.view.View.VISIBLE else android.view.View.GONE
         binding.btnSnooze.text = "Snooze ${com.pulsealarm.app.data.AlarmItem.formatDurationLabel(snoozeSec)}"
 
         val secsLeft = ceil(remainingMs / 1000.0).toInt().coerceAtLeast(0)

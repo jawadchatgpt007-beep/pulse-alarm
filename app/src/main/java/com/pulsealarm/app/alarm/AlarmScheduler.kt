@@ -18,6 +18,8 @@ object AlarmScheduler {
     const val EXTRA_DURATION_SECONDS = "extra_duration_seconds"
     const val EXTRA_RINGTONE_URI = "extra_ringtone_uri"
     const val EXTRA_VIBRATE = "extra_vibrate"
+    const val EXTRA_SOUND_ENABLED = "extra_sound_enabled"
+    const val EXTRA_SNOOZE_ENABLED = "extra_snooze_enabled"
     const val EXTRA_SNOOZE_SECONDS = "extra_snooze_seconds"
 
     fun computeNextTriggerMillis(alarm: AlarmItem, nowMillis: Long = System.currentTimeMillis()): Long {
@@ -80,7 +82,9 @@ object AlarmScheduler {
         label: String,
         durationSeconds: Int,
         ringtoneUri: String?,
-        vibrate: Boolean
+        vibrate: Boolean,
+        soundEnabled: Boolean = true,
+        snoozeEnabled: Boolean = true
     ) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val safeSnooze = snoozeSeconds.coerceAtLeast(3)
@@ -94,6 +98,8 @@ object AlarmScheduler {
             putExtra(EXTRA_DURATION_SECONDS, durationSeconds)
             putExtra(EXTRA_RINGTONE_URI, ringtoneUri)
             putExtra(EXTRA_VIBRATE, vibrate)
+            putExtra(EXTRA_SOUND_ENABLED, soundEnabled)
+            putExtra(EXTRA_SNOOZE_ENABLED, snoozeEnabled)
             putExtra(EXTRA_SNOOZE_SECONDS, safeSnooze)
         }
 
@@ -157,10 +163,11 @@ object AlarmScheduler {
         val mins = totalMinutes % 60
 
         return when {
-            days > 0 -> "Next alarm in ${days}d ${hours}h"
-            hours > 0 -> "Next alarm in ${hours}h ${mins}m"
-            mins > 0 -> "Next alarm in ${mins}m"
-            else -> "Next alarm in less than a minute"
+            days > 0 -> "Alarm will ring in ${days} d ${hours} hr"
+            hours > 0 && mins > 0 -> "Alarm will ring in ${hours} hr ${mins} min"
+            hours > 0 -> "Alarm will ring in ${hours} hr"
+            mins > 0 -> "Alarm will ring in ${mins} min"
+            else -> "Alarm will ring in less than a min"
         }
     }
 

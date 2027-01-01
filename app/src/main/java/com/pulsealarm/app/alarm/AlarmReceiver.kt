@@ -31,6 +31,8 @@ class AlarmReceiver : BroadcastReceiver() {
         val durationSeconds: Int
         val ringtoneUri: String?
         val vibrate: Boolean
+        val soundEnabled: Boolean
+        val snoozeEnabled: Boolean
         val snoozeSeconds: Int
 
         if (isTest) {
@@ -42,6 +44,8 @@ class AlarmReceiver : BroadcastReceiver() {
             ringtoneUri = intent.getStringExtra(AlarmScheduler.EXTRA_RINGTONE_URI)
                 ?: prefs.defaultRingtoneUri
             vibrate = intent.getBooleanExtra(AlarmScheduler.EXTRA_VIBRATE, prefs.defaultVibrate)
+            soundEnabled = intent.getBooleanExtra(AlarmScheduler.EXTRA_SOUND_ENABLED, true)
+            snoozeEnabled = intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE_ENABLED, true)
             snoozeSeconds = intent.getIntExtra(AlarmScheduler.EXTRA_SNOOZE_SECONDS, prefs.defaultSnoozeSeconds)
         } else {
             val alarm = repo.getById(alarmId) ?: return
@@ -49,6 +53,8 @@ class AlarmReceiver : BroadcastReceiver() {
             durationSeconds = alarm.ringDurationSeconds ?: prefs.defaultRingDurationSeconds
             ringtoneUri = alarm.ringtoneUri ?: prefs.defaultRingtoneUri
             vibrate = alarm.vibrate
+            soundEnabled = alarm.soundEnabled
+            snoozeEnabled = alarm.snoozeEnabled
             snoozeSeconds = alarm.snoozeSeconds
 
             if (alarm.repeatDays.isEmpty()) {
@@ -67,6 +73,8 @@ class AlarmReceiver : BroadcastReceiver() {
             putExtra(AlarmScheduler.EXTRA_DURATION_SECONDS, durationSeconds.coerceIn(AppPreferences.MIN_RING_SECONDS, AppPreferences.MAX_RING_SECONDS))
             putExtra(AlarmScheduler.EXTRA_RINGTONE_URI, ringtoneUri)
             putExtra(AlarmScheduler.EXTRA_VIBRATE, vibrate)
+            putExtra(AlarmScheduler.EXTRA_SOUND_ENABLED, soundEnabled)
+            putExtra(AlarmScheduler.EXTRA_SNOOZE_ENABLED, snoozeEnabled)
             putExtra(AlarmScheduler.EXTRA_SNOOZE_SECONDS, snoozeSeconds.coerceIn(AppPreferences.MIN_SNOOZE_SECONDS, AppPreferences.MAX_SNOOZE_SECONDS))
         }
         ContextCompat.startForegroundService(context, serviceIntent)

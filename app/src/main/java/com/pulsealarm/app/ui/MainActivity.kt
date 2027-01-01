@@ -11,7 +11,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.pulsealarm.app.R
 import com.pulsealarm.app.alarm.AlarmScheduler
 import com.pulsealarm.app.data.AlarmRepository
 import com.pulsealarm.app.data.AppPreferences
@@ -37,8 +36,6 @@ class MainActivity : AppCompatActivity() {
         prefs = AppPreferences(this)
 
         adapter = AlarmAdapter(
-            defaultDurationSeconds = { prefs.defaultRingDurationSeconds },
-            defaultRingtoneTitle = { prefs.defaultRingtoneTitle },
             onToggle = { alarm, enabled ->
                 val updated = repo.setEnabled(alarm.id, enabled)
                 if (updated != null) {
@@ -67,6 +64,10 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
+        binding.tabAlarm.setOnClickListener {
+            binding.rvAlarms.smoothScrollToPosition(0)
+        }
+
         binding.fabAdd.setOnClickListener {
             startActivity(Intent(this, AlarmEditActivity::class.java))
         }
@@ -85,7 +86,7 @@ class MainActivity : AppCompatActivity() {
         binding.emptyState.visibility = if (alarms.isEmpty()) View.VISIBLE else View.GONE
         binding.rvAlarms.visibility = if (alarms.isEmpty()) View.GONE else View.VISIBLE
         binding.tvNextAlarm.text = AlarmScheduler.getNextAlarmSummary(alarms)
-            ?: getString(R.string.next_alarm_none)
+            ?: "No upcoming alarms"
     }
 
     private fun requestNotificationPermissionIfNeeded() {

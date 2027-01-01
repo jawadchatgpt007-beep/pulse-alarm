@@ -253,6 +253,7 @@ class AlarmRingingService : Service() {
             putExtra(EXTRA_LABEL, currentLabel)
             putExtra(EXTRA_TOTAL_SECONDS, totalDurationSeconds)
             putExtra(EXTRA_REMAINING_MILLIS, remainingMillis)
+            putExtra(EXTRA_SNOOZE_ENABLED, currentSnoozeEnabled)
             putExtra(EXTRA_SNOOZE_SECONDS, currentSnoozeSeconds)
         }
 
@@ -273,19 +274,7 @@ class AlarmRingingService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val snoozeIntent = Intent(this, AlarmRingingService::class.java).apply {
-            action = ACTION_SNOOZE
-        }
-        val snoozePending = PendingIntent.getService(
-            this,
-            9003,
-            snoozeIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val snoozeLabel = "Snooze (${com.pulsealarm.app.data.AlarmItem.formatDurationShort(currentSnoozeSeconds)})"
-
-        return NotificationCompat.Builder(this, PulseAlarmApp.CHANNEL_ALARM)
+        val builder = NotificationCompat.Builder(this, PulseAlarmApp.CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_bell_ring)
             .setContentTitle(currentLabel)
             .setContentText("Ringing — auto-stops in ${secondsLeft}s")
@@ -298,8 +287,22 @@ class AlarmRingingService : Service() {
             .setFullScreenIntent(fullScreenPending, true)
             .setContentIntent(fullScreenPending)
             .addAction(R.drawable.ic_stop, getString(R.string.dismiss), stopPending)
-            .addAction(R.drawable.ic_alarm, snoozeLabel, snoozePending)
-            .build()
+
+        if (currentSnoozeEnabled) {
+            val snoozeIntent = Intent(this, AlarmRingingService::class.java).apply {
+                action = ACTION_SNOOZE
+            }
+            val snoozePending = PendingIntent.getService(
+                this,
+                9003,
+                snoozeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val snoozeLabel = "Snooze (${com.pulsealarm.app.data.AlarmItem.formatDurationShort(currentSnoozeSeconds)})"
+            builder.addAction(R.drawable.ic_alarm, snoozeLabel, snoozePending)
+        }
+
+        return builder.build()
     }
 
     private fun postAutoStoppedNotification(label: String, seconds: Int) {
@@ -320,6 +323,7 @@ class AlarmRingingService : Service() {
             putExtra(EXTRA_LABEL, currentLabel)
             putExtra(EXTRA_TOTAL_SECONDS, totalDurationSeconds)
             putExtra(EXTRA_REMAINING_MILLIS, remainingMillis)
+            putExtra(EXTRA_SNOOZE_ENABLED, currentSnoozeEnabled)
             putExtra(EXTRA_SNOOZE_SECONDS, currentSnoozeSeconds)
         }
         sendBroadcast(intent)
@@ -340,6 +344,7 @@ class AlarmRingingService : Service() {
         const val EXTRA_LABEL = "extra_label"
         const val EXTRA_TOTAL_SECONDS = "extra_total_seconds"
         const val EXTRA_REMAINING_MILLIS = "extra_remaining_millis"
+        const val EXTRA_SNOOZE_ENABLED = "extra_snooze_enabled"
         const val EXTRA_SNOOZE_SECONDS = "extra_snooze_seconds"
 
         private const val NOTIFICATION_ID = 4100

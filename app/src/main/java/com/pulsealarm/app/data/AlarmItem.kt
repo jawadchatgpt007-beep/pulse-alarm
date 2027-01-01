@@ -18,6 +18,8 @@ data class AlarmItem(
     val ringtoneUri: String? = null,
     val ringtoneTitle: String? = null,
     val vibrate: Boolean = true,
+    val soundEnabled: Boolean = true,
+    val snoozeEnabled: Boolean = true,
     /** Snooze duration in seconds (supports both seconds and minutes). */
     val snoozeSeconds: Int = 300
 ) {
@@ -28,21 +30,30 @@ data class AlarmItem(
             hour > 12 -> hour - 12
             else -> hour
         }
-        val time = String.format(Locale.getDefault(), "%d:%02d", displayHour, minute)
+        val time = String.format(Locale.getDefault(), "%02d:%02d", displayHour, minute)
         return time to amPm
     }
 
-    fun formattedDays(): String {
+    fun formattedDaysCompact(): String {
         if (repeatDays.isEmpty()) return "Once"
-        if (repeatDays.size == 7) return "Every day"
-        val weekdays = setOf(2, 3, 4, 5, 6)
-        val weekends = setOf(1, 7)
-        if (repeatDays == weekdays) return "Weekdays"
-        if (repeatDays == weekends) return "Weekends"
-
-        val ordered = listOf(2 to "Mon", 3 to "Tue", 4 to "Wed", 5 to "Thu", 6 to "Fri", 7 to "Sat", 1 to "Sun")
-        return ordered.filter { repeatDays.contains(it.first) }.joinToString(", ") { it.second }
+        if (repeatDays.size == 7) return "Everyday"
+        if (repeatDays.size == 1) {
+            return when (repeatDays.first()) {
+                1 -> "Every Sunday"
+                2 -> "Every Monday"
+                3 -> "Every Tuesday"
+                4 -> "Every Wednesday"
+                5 -> "Every Thursday"
+                6 -> "Every Friday"
+                7 -> "Every Saturday"
+                else -> "Once"
+            }
+        }
+        val ordered = listOf(2 to "M", 3 to "T", 4 to "W", 5 to "T", 6 to "F", 7 to "S", 1 to "S")
+        return ordered.filter { repeatDays.contains(it.first) }.joinToString(",") { it.second }
     }
+
+    fun formattedDays(): String = formattedDaysCompact()
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -55,6 +66,8 @@ data class AlarmItem(
         if (ringtoneUri != null) put("ringtoneUri", ringtoneUri)
         if (ringtoneTitle != null) put("ringtoneTitle", ringtoneTitle)
         put("vibrate", vibrate)
+        put("soundEnabled", soundEnabled)
+        put("snoozeEnabled", snoozeEnabled)
         put("snoozeSeconds", snoozeSeconds)
     }
 
@@ -75,9 +88,9 @@ data class AlarmItem(
             val mins = safe / 60
             val secs = safe % 60
             return when {
-                mins > 0 && secs == 0 -> if (mins == 1) "1 min" else "$mins min"
+                mins > 0 && secs == 0 -> if (mins == 1) "1 minute" else "$mins minutes"
                 mins > 0 -> "${mins}m ${secs}s"
-                else -> "${secs}s"
+                else -> "$secs seconds"
             }
         }
 
@@ -109,6 +122,8 @@ data class AlarmItem(
                     obj.getString("ringtoneTitle")
                 } else null,
                 vibrate = obj.optBoolean("vibrate", true),
+                soundEnabled = obj.optBoolean("soundEnabled", true),
+                snoozeEnabled = obj.optBoolean("snoozeEnabled", true),
                 snoozeSeconds = snoozeSec.coerceIn(3, 3600)
             )
         }

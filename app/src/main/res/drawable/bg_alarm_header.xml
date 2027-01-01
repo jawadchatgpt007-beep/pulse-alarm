@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="196dp"
+    android:viewportWidth="390"
+    android:viewportHeight="196">
+    <!-- Pure white top fading into soft lavender-gray clouds and hills -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,0 L390,0 L390,196 L0,196 Z" />
+
+    <!-- Soft clouds -->
+    <path
+        android:fillColor="#F4F5FA"
+        android:pathData="M148,46 C153,34 166,28 179,30 C188,18 205,15 219,22 C228,17 241,20 247,30 C258,31 266,40 267,50 L142,50 C142,48 145,46 148,46 Z" />
+    <path
+        android:fillColor="#F7F8FC"
+        android:pathData="M280,82 C286,70 300,64 314,68 C323,54 344,50 360,60 C372,56 385,62 390,72 L390,145 L268,145 C268,120 272,96 280,82 Z" />
+
+    <!-- Distant soft hill (left) -->
+    <path
+        android:fillColor="#EFF1F8"
+        android:pathData="M0,120 C26,112 52,118 76,136 C96,152 118,162 146,166 L0,196 Z" />
+
+    <!-- Distant soft hill (right) -->
+    <path
+        android:fillColor="#ECEEF6"
+        android:pathData="M180,196 C235,160 282,130 330,130 C358,130 378,138 390,146 L390,196 Z" />
+
+    <!-- Foreground gentle slope blending into #F4F5FA screen background -->
+    <path
+        android:fillColor="#F4F5FA"
+        android:pathData="M0,164 C55,150 112,172 175,180 C235,188 308,160 390,168 L390,196 L0,196 Z" />
+
+    <!-- Tiny yellow flying bird (near title) -->
+    <path
+        android:fillColor="#F4B955"
+        android:pathData="M135,54 C138,57 141,57 146,53 C144,58 140,61 135,59 C133,58 133,55 135,54 Z" />
+
+    <!-- Second yellow flying bird (center) -->
+    <path
+        android:fillColor="#F4B955"
+        android:pathData="M170,136 C174,139 178,139 183,132 C180,138 175,142 169,140 C166,139 166,137 170,136 Z" />
+    <path
+        android:fillColor="#F6C873"
+        android:pathData="M162,132 C166,133 170,136 173,139 C168,138 164,136 162,132 Z" />
+
+    <!-- Left tree -->
+    <path
+        android:fillColor="#7D6B5D"
+        android:pathData="M34,134 L36,134 L36.4,151 L33.6,151 Z" />
+    <path
+        android:fillColor="#6AA756"
+        android:pathData="M35,109 C42,113 45,123 44,131 C43,135 39,137 35,137 C31,137 27,135 26,131 C25,123 28,113 35,109 Z" />
+    <path
+        android:fillColor="#528B41"
+        android:pathData="M35,109 C35,118 35,129 35,137 C39,137 43,135 44,131 C45,123 42,113 35,109 Z"
+        android:fillAlpha="0.22" />
+
+    <!-- Small middle-right tree -->
+    <path
+        android:fillColor="#7D6B5D"
+        android:pathData="M239,151 L240.5,151 L240.8,162 L238.7,162 Z" />
+    <path
+        android:fillColor="#6AA756"
+        android:pathData="M239.7,134 C244.5,137 246.5,144 245.5,149 C244.8,152 242.5,153.5 239.7,153.5 C237,153.5 234.6,152 233.9,149 C232.9,144 235,137 239.7,134 Z" />
+
+    <!-- Right larger tree -->
+    <path
+        android:fillColor="#7D6B5D"
+        android:pathData="M322,121 L324.5,121 L325,142 L321.5,142 Z" />
+    <path
+        android:fillColor="#6AA756"
+        android:pathData="M323.2,87 C332.5,93 336.5,106 335,117 C334,123 329,126 323.2,126 C317.4,126 312.5,123 311.4,117 C309.9,106 314,93 323.2,87 Z" />
+    <path
+        android:fillColor="#528B41"
+        android:pathData="M323.2,87 C323.2,99 323.2,115 323.2,126 C329,126 334,123 335,117 C336.5,106 332.5,93 323.2,87 Z"
+        android:fillAlpha="0.22" />
+</vector>

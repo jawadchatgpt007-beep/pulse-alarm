@@ -9,8 +9,6 @@ import com.pulsealarm.app.data.AlarmItem
 import com.pulsealarm.app.databinding.ItemAlarmBinding
 
 class AlarmAdapter(
-    private val defaultDurationSeconds: () -> Int,
-    private val defaultRingtoneTitle: () -> String,
     private val onToggle: (AlarmItem, Boolean) -> Unit,
     private val onClick: (AlarmItem) -> Unit
 ) : RecyclerView.Adapter<AlarmAdapter.AlarmViewHolder>() {
@@ -39,27 +37,27 @@ class AlarmAdapter(
         fun bind(alarm: AlarmItem) {
             val ctx = binding.root.context
             val (timeStr, amPm) = alarm.formattedTime()
+
+            binding.tvLabel.text = alarm.label.ifBlank { "Alarm" }
             binding.tvTime.text = timeStr
             binding.tvAmPm.text = amPm
+            binding.tvDays.text = alarm.formattedDaysCompact()
 
-            val metaParts = mutableListOf<String>()
-            if (alarm.label.isNotBlank()) metaParts.add(alarm.label)
-            metaParts.add(alarm.formattedDays())
-            binding.tvMeta.text = metaParts.joinToString(" · ")
+            val activeMain = ContextCompat.getColor(ctx, R.color.text_primary)
+            val muted = ContextCompat.getColor(ctx, R.color.text_tertiary)
+            val accent = ContextCompat.getColor(ctx, R.color.accent_primary)
 
-            val seconds = alarm.ringDurationSeconds ?: defaultDurationSeconds()
-            val snoozeShort = AlarmItem.formatDurationShort(alarm.snoozeSeconds)
-            binding.tvDurationBadge.text = "${seconds}s ring · Snooze $snoozeShort"
-
-            val tone = alarm.ringtoneTitle?.takeIf { it.isNotBlank() } ?: defaultRingtoneTitle()
-            binding.tvToneBadge.text = tone
-
-            val primaryColor = ContextCompat.getColor(
-                ctx,
-                if (alarm.enabled) R.color.text_primary else R.color.text_tertiary
-            )
-            binding.tvTime.setTextColor(primaryColor)
-            binding.root.alpha = if (alarm.enabled) 1f else 0.72f
+            if (alarm.enabled) {
+                binding.tvLabel.setTextColor(activeMain)
+                binding.tvTime.setTextColor(activeMain)
+                binding.tvAmPm.setTextColor(activeMain)
+                binding.tvDays.setTextColor(accent)
+            } else {
+                binding.tvLabel.setTextColor(muted)
+                binding.tvTime.setTextColor(muted)
+                binding.tvAmPm.setTextColor(muted)
+                binding.tvDays.setTextColor(muted)
+            }
 
             binding.switchEnabled.setOnCheckedChangeListener(null)
             binding.switchEnabled.isChecked = alarm.enabled

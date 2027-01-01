@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Alarm ears -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#5155F5"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M5.5,4.5 L3.5,6.5 M18.5,4.5 L20.5,6.5" />
+    <!-- Feet -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#5155F5"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M7.5,19.2 L6,21 M16.5,19.2 L18,21" />
+    <!-- Solid clock circle -->
+    <path
+        android:fillColor="#5155F5"
+        android:pathData="M12,5 A7.5,7.5 0 1,1 11.99,5 Z" />
+    <!-- White hands -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,8.5 L12,12.5 L14.8,14" />
+</vector>
