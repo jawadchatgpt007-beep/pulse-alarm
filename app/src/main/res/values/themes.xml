@@ -16,12 +16,17 @@
         <item name="materialCardViewStyle">@style/Widget.PulseAlarm.Card</item>
     </style>
 
-    <style name="Theme.PulseAlarm.Ringing" parent="Theme.PulseAlarm">
-        <item name="android:windowBackground">@color/bg_primary</item>
-        <item name="android:statusBarColor">@color/bg_primary</item>
-        <item name="android:navigationBarColor">@color/bg_primary</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+    <style name="Theme.PulseAlarm.Ringing" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/ring_accent</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSurface">@color/ring_surface</item>
+        <item name="colorOnSurface">@color/ring_text_primary</item>
+        <item name="android:colorBackground">@color/ring_bg</item>
+        <item name="android:windowBackground">@color/ring_bg</item>
+        <item name="android:statusBarColor">@color/ring_bg</item>
+        <item name="android:navigationBarColor">@color/ring_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowFullscreen">false</item>
     </style>
 

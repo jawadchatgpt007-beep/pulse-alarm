@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_primary">
+    android:background="@color/ring_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,11 +19,11 @@
             android:id="@+id/tvCountdownBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill_soft"
+            android:background="@drawable/bg_ring_pill_dark"
             android:paddingHorizontal="18dp"
             android:paddingVertical="8dp"
             android:text="Auto-stops in 15s"
-            android:textColor="@color/accent_primary"
+            android:textColor="@color/ring_accent"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -32,14 +32,15 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- Centered elevated popup card matching PulseAlarm light design -->
+        <!-- Night-mode elevated popup card (rest of app stays light mode) -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/bg_surface"
+            app:cardBackgroundColor="@color/ring_surface"
             app:cardCornerRadius="28dp"
-            app:cardElevation="3dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="4dp"
+            app:strokeColor="#232B3B"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -53,7 +54,7 @@
                     android:id="@+id/ringCircleContainer"
                     android:layout_width="96dp"
                     android:layout_height="96dp"
-                    android:background="@drawable/bg_ring_pulse">
+                    android:background="@drawable/bg_ring_pulse_dark">
 
                     <ImageView
                         android:layout_width="44dp"
@@ -61,7 +62,7 @@
                         android:layout_gravity="center"
                         android:contentDescription="@string/app_name"
                         android:src="@drawable/ic_bell_ring"
-                        app:tint="@color/accent_primary" />
+                        app:tint="@color/ring_accent" />
                 </FrameLayout>
 
                 <!-- Always IST 12-hour format (hours & minutes, e.g. 06:45 PM) -->
@@ -80,7 +81,7 @@
                         android:format12Hour="hh:mm"
                         android:format24Hour="hh:mm"
                         android:letterSpacing="-0.02"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/ring_text_primary"
                         android:textSize="54sp"
                         android:timeZone="Asia/Kolkata" />
 
@@ -94,7 +95,7 @@
                         android:format12Hour="a"
                         android:format24Hour="a"
                         android:textAllCaps="true"
-                        android:textColor="@color/accent_primary"
+                        android:textColor="@color/ring_accent"
                         android:textSize="22sp"
                         android:timeZone="Asia/Kolkata" />
                 </LinearLayout>
@@ -110,11 +111,11 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_pill_soft"
+                        android:background="@drawable/bg_ring_pill_dark"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="3dp"
                         android:text="IST"
-                        android:textColor="@color/accent_primary"
+                        android:textColor="@color/ring_accent"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -124,7 +125,7 @@
                         android:layout_marginStart="8dp"
                         android:format12Hour="EEE, d MMM"
                         android:format24Hour="EEE, d MMM"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="@color/ring_text_secondary"
                         android:textSize="14sp"
                         android:timeZone="Asia/Kolkata" />
                 </LinearLayout>
@@ -136,7 +137,7 @@
                     android:layout_marginTop="16dp"
                     android:gravity="center"
                     android:text="Alarm"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/ring_text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -147,8 +148,8 @@
                     android:layout_marginTop="20dp"
                     android:max="1000"
                     android:progress="1000"
-                    app:indicatorColor="@color/accent_primary"
-                    app:trackColor="@color/bg_surface_elevated"
+                    app:indicatorColor="@color/ring_accent"
+                    app:trackColor="@color/ring_surface_elevated"
                     app:trackCornerRadius="8dp"
                     app:trackThickness="8dp" />
 
@@ -158,7 +159,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="Turns off automatically when timer ends"
-                    android:textColor="@color/text_tertiary"
+                    android:textColor="@color/ring_text_tertiary"
                     android:textSize="12.5sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -180,7 +181,7 @@
             android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/accent_primary"
+            app:backgroundTint="@color/ring_accent"
             app:cornerRadius="22dp"
             app:icon="@drawable/ic_stop"
             app:iconGravity="textStart"
@@ -196,9 +197,9 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="Snooze 5 minutes"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/ring_text_primary"
             android:textSize="15sp"
-            app:backgroundTint="@color/bg_surface"
+            app:backgroundTint="@color/ring_surface_elevated"
             app:cornerRadius="20dp" />
 
     </LinearLayout>

@@ -36,4 +36,14 @@
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="ic_launcher_background">#EEF0FF</color>
+
+    <!-- Dedicated night-mode palette for lock-screen alarm popup only -->
+    <color name="ring_bg">#0B0D12</color>
+    <color name="ring_surface">#161B26</color>
+    <color name="ring_surface_elevated">#222938</color>
+    <color name="ring_text_primary">#F4F6FB</color>
+    <color name="ring_text_secondary">#A3AEC2</color>
+    <color name="ring_text_tertiary">#727E94</color>
+    <color name="ring_accent">#6C72FF</color>
+    <color name="ring_accent_soft">#1F2442</color>
 </resources>
