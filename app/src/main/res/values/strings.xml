@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PulseAlarm</string>
+    <string name="settings">Settings</string>
+    <string name="add_alarm">Add Alarm</string>
+    <string name="edit_alarm">Edit Alarm</string>
+    <string name="delete_alarm">Delete Alarm</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="dismiss">Stop Alarm</string>
+    <string name="snooze">Snooze</string>
+    <string name="no_alarms_title">No alarms yet</string>
+    <string name="no_alarms_subtitle">Tap + to create an alarm with custom auto-stop seconds and ringtone.</string>
+    <string name="next_alarm_none">No upcoming alarms</string>
+
+    <string name="section_ring_duration">Auto-Stop Duration</string>
+    <string name="section_ringtone">Ringtone &amp; Sound</string>
+    <string name="section_updates">App Updates</string>
+    <string name="section_testing">Test Alarm</string>
+    <string name="section_permissions">Reliability</string>
+
+    <string name="default_ring_duration_title">Default ring duration</string>
+    <string name="default_ring_duration_desc">Alarm stops automatically after this many seconds even if you do not turn it off.</string>
+
+    <string name="default_ringtone_title">Default ringtone</string>
+    <string name="browse_samsung_tones">Browse device &amp; Samsung tones</string>
+    <string name="open_system_picker">Open system / Samsung ringtone picker</string>
+
+    <string name="check_updates">Check for Updates</string>
+    <string name="update_now">Update Now</string>
+    <string name="download_from_github">Download from GitHub Releases</string>
+    <string name="test_alarm_now">Test Alarm Right Now</string>
+</resources>
