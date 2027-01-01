@@ -384,9 +384,10 @@ class AlarmRingingService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val istTime = formatCurrentIst12Hour()
         val builder = NotificationCompat.Builder(this, PulseAlarmApp.CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_bell_ring)
-            .setContentTitle(currentLabel)
+            .setContentTitle("$istTime IST · $currentLabel")
             .setContentText("Ringing — auto-stops in ${secondsLeft}s")
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -396,7 +397,7 @@ class AlarmRingingService : Service() {
             .setOnlyAlertOnce(true)
             .setFullScreenIntent(fullScreenPending, true)
             .setContentIntent(fullScreenPending)
-            .addAction(R.drawable.ic_stop, getString(R.string.dismiss), stopPending)
+            .addAction(R.drawable.ic_stop, "Stop", stopPending)
 
         if (currentSnoozeEnabled) {
             val snoozeIntent = Intent(this, AlarmRingingService::class.java).apply {
@@ -413,6 +414,12 @@ class AlarmRingingService : Service() {
         }
 
         return builder.build()
+    }
+
+    private fun formatCurrentIst12Hour(): String {
+        val sdf = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.ENGLISH)
+        sdf.timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+        return sdf.format(java.util.Date())
     }
 
     private fun postAutoStoppedNotification(label: String, seconds: Int) {

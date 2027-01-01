@@ -1,15 +1,19 @@
 package com.pulsealarm.app.ui
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.pulsealarm.app.alarm.AlarmRingingService
+import com.pulsealarm.app.data.AlarmItem
 import com.pulsealarm.app.databinding.ActivityAlarmRingingBinding
 import kotlin.math.ceil
 
@@ -17,6 +21,8 @@ class AlarmRingingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAlarmRingingBinding
     private var totalSeconds: Int = 15
+    private var pulseX: ObjectAnimator? = null
+    private var pulseY: ObjectAnimator? = null
 
     private val stateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -42,15 +48,7 @@ class AlarmRingingActivity : AppCompatActivity() {
         setContentView(binding.root)
         EdgeToEdgeHelper.applySystemBarPadding(binding.root)
 
-        val label = intent.getStringExtra(AlarmRingingService.EXTRA_LABEL) ?: "Alarm"
-        totalSeconds = intent.getIntExtra(AlarmRingingService.EXTRA_TOTAL_SECONDS, 15).coerceAtLeast(1)
-        val remaining = intent.getLongExtra(
-            AlarmRingingService.EXTRA_REMAINING_MILLIS,
-            totalSeconds * 1000L
-        )
-        val snoozeEnabled = intent.getBooleanExtra(AlarmRingingService.EXTRA_SNOOZE_ENABLED, true)
-        val snoozeSec = intent.getIntExtra(AlarmRingingService.EXTRA_SNOOZE_SECONDS, 300)
-        updateUi(label, totalSeconds, remaining, snoozeEnabled, snoozeSec)
+        applyIntent(intent)
 
         binding.btnDismiss.setOnClickListener {
             val stopIntent = Intent(this, AlarmRingingService::class.java).apply {
@@ -68,15 +66,39 @@ class AlarmRingingActivity : AppCompatActivity() {
             finish()
         }
 
-        // Gentle breathing animation on the bell icon ring
-        binding.ringCircleContainer.animate()
-            .scaleX(1.06f)
-            .scaleY(1.06f)
-            .setDuration(700)
-            .withEndAction {
-                binding.ringCircleContainer.animate().scaleX(1f).scaleY(1f).setDuration(700).start()
-            }
-            .start()
+        startPulseAnimation()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        enableLockScreenDisplay()
+        applyIntent(intent)
+    }
+
+    private fun applyIntent(sourceIntent: Intent) {
+        val label = sourceIntent.getStringExtra(AlarmRingingService.EXTRA_LABEL) ?: "Alarm"
+        totalSeconds = sourceIntent.getIntExtra(AlarmRingingService.EXTRA_TOTAL_SECONDS, 15).coerceAtLeast(1)
+        val remaining = sourceIntent.getLongExtra(
+            AlarmRingingService.EXTRA_REMAINING_MILLIS,
+            totalSeconds * 1000L
+        )
+        val snoozeEnabled = sourceIntent.getBooleanExtra(AlarmRingingService.EXTRA_SNOOZE_ENABLED, true)
+        val snoozeSec = sourceIntent.getIntExtra(AlarmRingingService.EXTRA_SNOOZE_SECONDS, 300)
+        updateUi(label, totalSeconds, remaining, snoozeEnabled, snoozeSec)
+    }
+
+    private fun startPulseAnimation() {
+        pulseX = ObjectAnimator.ofFloat(binding.ringCircleContainer, View.SCALE_X, 1f, 1.09f, 1f).apply {
+            duration = 1200L
+            repeatCount = ValueAnimator.INFINITE
+            start()
+        }
+        pulseY = ObjectAnimator.ofFloat(binding.ringCircleContainer, View.SCALE_Y, 1f, 1.09f, 1f).apply {
+            duration = 1200L
+            repeatCount = ValueAnimator.INFINITE
+            start()
+        }
     }
 
     override fun onStart() {
@@ -96,11 +118,23 @@ class AlarmRingingActivity : AppCompatActivity() {
         super.onStop()
     }
 
-    private fun updateUi(label: String, totalSec: Int, remainingMs: Long, snoozeEnabled: Boolean, snoozeSec: Int) {
+    override fun onDestroy() {
+        pulseX?.cancel()
+        pulseY?.cancel()
+        super.onDestroy()
+    }
+
+    private fun updateUi(
+        label: String,
+        totalSec: Int,
+        remainingMs: Long,
+        snoozeEnabled: Boolean,
+        snoozeSec: Int
+    ) {
         totalSeconds = totalSec.coerceAtLeast(1)
         binding.tvRingingLabel.text = label
-        binding.btnSnooze.visibility = if (snoozeEnabled) android.view.View.VISIBLE else android.view.View.GONE
-        binding.btnSnooze.text = "Snooze ${com.pulsealarm.app.data.AlarmItem.formatDurationLabel(snoozeSec)}"
+        binding.btnSnooze.visibility = if (snoozeEnabled) View.VISIBLE else View.GONE
+        binding.btnSnooze.text = "Snooze ${AlarmItem.formatDurationLabel(snoozeSec)}"
 
         val secsLeft = ceil(remainingMs / 1000.0).toInt().coerceAtLeast(0)
         binding.tvCountdownBadge.text = "Auto-stops in ${secsLeft}s"
@@ -114,13 +148,12 @@ class AlarmRingingActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
-        } else {
-            @Suppress("DEPRECATION")
-            window.addFlags(
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-            )
         }
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        @Suppress("DEPRECATION")
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        )
     }
 }
