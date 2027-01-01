@@ -88,6 +88,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        EdgeToEdgeHelper.applySystemBarPadding(binding.root)
 
         prefs = AppPreferences(this)
 

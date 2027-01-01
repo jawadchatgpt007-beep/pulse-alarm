@@ -48,6 +48,7 @@ class AlarmEditActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAlarmEditBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        EdgeToEdgeHelper.applySystemBarPadding(binding.root, includeIme = true)
 
         repo = AlarmRepository(this)
         prefs = AppPreferences(this)

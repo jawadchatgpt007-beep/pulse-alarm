@@ -14,7 +14,7 @@
         <!-- Illustrated scenic header matching reference screenshot -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="182dp">
+            android:layout_height="212dp">
 
             <ImageView
                 android:layout_width="match_parent"
@@ -24,11 +24,12 @@
                 android:src="@drawable/bg_alarm_header" />
 
             <LinearLayout
+                android:id="@+id/headerTextContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingHorizontal="24dp"
-                android:paddingTop="32dp">
+                android:paddingTop="24dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -63,7 +64,7 @@
                 android:clipToPadding="false"
                 android:paddingHorizontal="20dp"
                 android:paddingTop="4dp"
-                android:paddingBottom="190dp" />
+                android:paddingBottom="220dp" />
 
             <LinearLayout
                 android:id="@+id/emptyState"
@@ -105,13 +106,14 @@
 
     <!-- Bottom floating controls: centered rounded-square + button & clean 2-tab pill bar (Alarm + Settings ONLY) -->
     <LinearLayout
+        android:id="@+id/bottomControlsContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingHorizontal="24dp"
-        android:paddingBottom="22dp">
+        android:paddingBottom="18dp">
 
         <!-- Centered indigo rounded-square + button -->
         <com.google.android.material.card.MaterialCardView

@@ -31,6 +31,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.headerTextContainer)
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.bottomControlsContainer)
 
         repo = AlarmRepository(this)
         prefs = AppPreferences(this)

@@ -53,6 +53,7 @@ class RingtonePickerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityRingtonePickerBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        EdgeToEdgeHelper.applySystemBarPadding(binding.root)
 
         selectedUri = intent.getStringExtra(EXTRA_CURRENT_URI)
         options = RingtoneHelper.getAllSystemRingtones(this)

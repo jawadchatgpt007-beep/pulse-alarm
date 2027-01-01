@@ -41,6 +41,7 @@ class AlarmRingingActivity : AppCompatActivity() {
 
         binding = ActivityAlarmRingingBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        EdgeToEdgeHelper.applySystemBarPadding(binding.root)
 
         val label = intent.getStringExtra(AlarmRingingService.EXTRA_LABEL) ?: "Alarm"
         totalSeconds = intent.getIntExtra(AlarmRingingService.EXTRA_TOTAL_SECONDS, 15).coerceAtLeast(1)
