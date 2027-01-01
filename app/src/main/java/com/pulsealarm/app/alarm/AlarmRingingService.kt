@@ -37,6 +37,8 @@ class AlarmRingingService : Service() {
     private var endTimestampMillis: Long = 0L
     private var currentRingtoneUri: String? = null
     private var currentVibrate: Boolean = true
+    private var currentSoundEnabled: Boolean = true
+    private var currentSnoozeEnabled: Boolean = true
     private var currentSnoozeSeconds: Int = 300
     private var lastNotifiedSecond: Int = -1
 
@@ -78,6 +80,8 @@ class AlarmRingingService : Service() {
                 currentRingtoneUri = intent.getStringExtra(AlarmScheduler.EXTRA_RINGTONE_URI)
                     ?: prefs.defaultRingtoneUri
                 currentVibrate = intent.getBooleanExtra(AlarmScheduler.EXTRA_VIBRATE, prefs.defaultVibrate)
+                currentSoundEnabled = intent.getBooleanExtra(AlarmScheduler.EXTRA_SOUND_ENABLED, true)
+                currentSnoozeEnabled = intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE_ENABLED, true)
                 currentSnoozeSeconds = intent.getIntExtra(
                     AlarmScheduler.EXTRA_SNOOZE_SECONDS,
                     prefs.defaultSnoozeSeconds
@@ -99,7 +103,9 @@ class AlarmRingingService : Service() {
                     label = currentLabel,
                     durationSeconds = totalDurationSeconds,
                     ringtoneUri = currentRingtoneUri,
-                    vibrate = currentVibrate
+                    vibrate = currentVibrate,
+                    soundEnabled = currentSoundEnabled,
+                    snoozeEnabled = currentSnoozeEnabled
                 )
                 stopPlaybackAndRelease()
                 broadcastState(isRinging = false)
@@ -113,6 +119,7 @@ class AlarmRingingService : Service() {
         stopPlaybackAndRelease()
 
         isCurrentlyRinging = true
+        lastNotifiedSecond = -1
         remainingMillis = totalDurationSeconds * 1000L
         endTimestampMillis = System.currentTimeMillis() + remainingMillis
 
@@ -121,7 +128,9 @@ class AlarmRingingService : Service() {
         val notification = buildForegroundNotification()
         startForeground(NOTIFICATION_ID, notification)
 
-        startAudio()
+        if (currentSoundEnabled) {
+            startAudio()
+        }
         if (currentVibrate) {
             startVibration()
         }
@@ -132,6 +141,7 @@ class AlarmRingingService : Service() {
             putExtra(EXTRA_LABEL, currentLabel)
             putExtra(EXTRA_TOTAL_SECONDS, totalDurationSeconds)
             putExtra(EXTRA_REMAINING_MILLIS, remainingMillis)
+            putExtra(EXTRA_SNOOZE_ENABLED, currentSnoozeEnabled)
             putExtra(EXTRA_SNOOZE_SECONDS, currentSnoozeSeconds)
         }
         try {
