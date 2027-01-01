@@ -115,23 +115,40 @@ object GitHubUpdater {
 
         var connection: HttpURLConnection? = null
         try {
-            connection = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
-                instanceFollowRedirects = true
-                connectTimeout = 15_000
-                readTimeout = 30_000
-                setRequestProperty("User-Agent", "PulseAlarm-Android/${BuildConfig.VERSION_NAME}")
+            var currentUrl = downloadUrl
+            var redirects = 0
+            while (true) {
+                connection?.disconnect()
+                val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                    instanceFollowRedirects = false
+                    connectTimeout = 15_000
+                    readTimeout = 30_000
+                    setRequestProperty("Accept", "application/octet-stream")
+                    setRequestProperty("User-Agent", "PulseAlarm-Android/${BuildConfig.VERSION_NAME}")
+                }
+                connection = conn
+                val code = conn.responseCode
+                if (code in listOf(301, 302, 303, 307, 308)) {
+                    if (redirects++ >= 6) {
+                        throw IllegalStateException("Too many redirects while downloading APK")
+                    }
+                    val location = conn.getHeaderField("Location")
+                        ?: throw IllegalStateException("Redirect missing Location header")
+                    currentUrl = URL(URL(currentUrl), location).toString()
+                    continue
+                }
+                if (code !in 200..299) {
+                    throw IllegalStateException("Download failed with HTTP $code")
+                }
+                break
             }
 
-            val code = connection.responseCode
-            if (code !in 200..299) {
-                throw IllegalStateException("Download failed with HTTP $code")
-            }
-
-            val total = connection.contentLengthLong
+            val finalConn = connection!!
+            val total = finalConn.contentLengthLong
             var downloaded = 0L
             val buffer = ByteArray(8 * 1024)
 
-            BufferedInputStream(connection.inputStream).use { input ->
+            BufferedInputStream(finalConn.inputStream).use { input ->
                 FileOutputStream(apkFile).use { output ->
                     var count: Int
                     var lastPercent = -1
@@ -150,6 +167,14 @@ object GitHubUpdater {
                     }
                     output.flush()
                 }
+            }
+
+            // Basic sanity check: APK files are ZIP archives starting with PK (0x50 0x4B)
+            val header = ByteArray(2)
+            apkFile.inputStream().use { it.read(header) }
+            if (apkFile.length() < 100_000L || header[0] != 0x50.toByte() || header[1] != 0x4B.toByte()) {
+                apkFile.delete()
+                throw IllegalStateException("Downloaded file is not a valid APK")
             }
 
             apkFile

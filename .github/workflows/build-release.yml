@@ -28,27 +28,36 @@ jobs:
         with:
           gradle-version: '8.8'
 
-      - name: Decode release keystore (if configured)
+      - name: Decode permanent release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-        if: env.KEYSTORE_BASE64 != ''
         run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::RELEASE_KEYSTORE_BASE64 secret is missing! Refusing to sign with a random debug key."
+            exit 1
+          fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          test -s "$RUNNER_TEMP/release.jks"
           echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: Build release APK
+      - name: Build signed release APK
         env:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon
 
-      - name: Name APK artifact
+      - name: Name APK artifact & verify signing certificate
         id: apk
         run: |
           VERSION=$(grep 'versionName =' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
           APK_NAME="PulseAlarm-v${VERSION}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
+
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          echo "Verifying signature with $APKSIGNER"
+          "$APKSIGNER" verify --print-certs "$APK_NAME" | grep -E "Signer #1 certificate (DN|SHA-256)"
+
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "name=$APK_NAME" >> "$GITHUB_OUTPUT"
 

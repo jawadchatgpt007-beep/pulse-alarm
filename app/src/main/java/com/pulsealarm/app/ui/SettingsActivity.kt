@@ -29,6 +29,24 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var prefs: AppPreferences
     private var pendingRelease: ReleaseInfo? = null
+    private var waitingForInstallPermission = false
+
+    private val installPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (waitingForInstallPermission) {
+            waitingForInstallPermission = false
+            if (GitHubUpdater.canInstallPackages(this)) {
+                downloadAndInstallPendingRelease()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Permission needed to install updates inside the app.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
 
     private val inAppRingtoneLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -315,12 +333,21 @@ class SettingsActivity : AppCompatActivity() {
         val downloadUrl = release.apkDownloadUrl ?: return
 
         if (!GitHubUpdater.canInstallPackages(this)) {
+            waitingForInstallPermission = true
             Toast.makeText(
                 this,
-                "Please allow PulseAlarm to install updates, then tap Update Now again.",
+                "Turn on 'Allow from this source' — the update will continue automatically.",
                 Toast.LENGTH_LONG
             ).show()
-            GitHubUpdater.openInstallUnknownAppsSettings(this)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:$packageName")
+                )
+                installPermissionLauncher.launch(intent)
+            } else {
+                GitHubUpdater.openInstallUnknownAppsSettings(this)
+            }
             return
         }
 
