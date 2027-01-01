@@ -56,7 +56,12 @@ jobs:
 
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
           echo "Verifying signature with $APKSIGNER"
-          "$APKSIGNER" verify --print-certs "$APK_NAME" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          CERT_INFO=$("$APKSIGNER" verify --print-certs "$APK_NAME")
+          echo "$CERT_INFO"
+          if echo "$CERT_INFO" | grep -qi "Android Debug"; then
+            echo "::error::APK was signed with a debug certificate instead of the permanent release key!"
+            exit 1
+          fi
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "name=$APK_NAME" >> "$GITHUB_OUTPUT"
