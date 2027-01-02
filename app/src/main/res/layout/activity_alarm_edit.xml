@@ -287,71 +287,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Card 3: Alarm sound (tap card for Samsung/system ringtone, toggle sound on/off) -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPickRingtone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/bg_surface"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="1dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="20dp"
-                    android:paddingVertical="16dp">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="Alarm sound"
-                            android:textColor="@color/text_primary"
-                            android:textSize="15sp" />
-
-                        <TextView
-                            android:id="@+id/tvAlarmRingtone"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Default Ringtone"
-                            android:textColor="@color/accent_primary"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/switchSound"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:background="@null"
-                        android:checked="true"
-                        android:thumb="@drawable/switch_thumb"
-                        app:showText="false"
-                        app:splitTrack="false"
-                        app:switchMinWidth="46dp"
-                        app:thumbTint="@null"
-                        app:track="@drawable/switch_track"
-                        app:trackTint="@null" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Card 4: Snooze (tap card to set seconds or minutes, toggle snooze on/off) -->
+            <!-- Card 3: Snooze (tap card to set seconds or minutes, toggle snooze on/off) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardSnooze"
                 android:layout_width="match_parent"

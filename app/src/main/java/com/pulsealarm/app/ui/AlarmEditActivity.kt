@@ -1,12 +1,9 @@
 package com.pulsealarm.app.ui
 
-import android.app.Activity
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.chip.Chip
@@ -33,17 +30,6 @@ class AlarmEditActivity : AppCompatActivity() {
     private var selectedSnoozeSeconds: Int = 300
     private val repeatDays: MutableSet<Int> = mutableSetOf()
 
-    private val ringtoneLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val data = result.data ?: return@registerForActivityResult
-            selectedRingtoneUri = data.getStringExtra(RingtonePickerActivity.RESULT_URI)
-            selectedRingtoneTitle = data.getStringExtra(RingtonePickerActivity.RESULT_TITLE)
-            updateRingtoneLabel()
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAlarmEditBinding.inflate(layoutInflater)
@@ -62,7 +48,6 @@ class AlarmEditActivity : AppCompatActivity() {
             binding.btnDelete.visibility = View.VISIBLE
             setWheelTime24(existing.hour, existing.minute)
             binding.etLabel.setText(existing.label)
-            binding.switchSound.isChecked = existing.soundEnabled
             binding.switchSnooze.isChecked = existing.snoozeEnabled
             selectedRingtoneUri = existing.ringtoneUri
             selectedRingtoneTitle = existing.ringtoneTitle
@@ -72,7 +57,6 @@ class AlarmEditActivity : AppCompatActivity() {
         } else {
             val cal = Calendar.getInstance().apply { add(Calendar.MINUTE, 2) }
             setWheelTime24(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
-            binding.switchSound.isChecked = true
             binding.switchSnooze.isChecked = true
             selectedRingDurationSeconds = prefs.defaultRingDurationSeconds
             selectedSnoozeSeconds = prefs.defaultSnoozeSeconds
@@ -80,22 +64,10 @@ class AlarmEditActivity : AppCompatActivity() {
 
         setupDayButtons()
         updateRepeatUi()
-        updateRingtoneLabel()
         updateSnoozeLabel()
         updateRingDurationLabel()
 
-        binding.switchSound.setOnCheckedChangeListener { _, _ -> updateRingtoneLabel() }
         binding.switchSnooze.setOnCheckedChangeListener { _, _ -> updateSnoozeLabel() }
-
-        binding.cardPickRingtone.setOnClickListener {
-            val intent = Intent(this, RingtonePickerActivity::class.java).apply {
-                putExtra(
-                    RingtonePickerActivity.EXTRA_CURRENT_URI,
-                    selectedRingtoneUri ?: prefs.defaultRingtoneUri
-                )
-            }
-            ringtoneLauncher.launch(intent)
-        }
 
         binding.cardSnooze.setOnClickListener { showSnoozeDialog() }
         binding.cardRingDuration.setOnClickListener { showRingDurationDialog() }
@@ -243,18 +215,6 @@ class AlarmEditActivity : AppCompatActivity() {
         updateTimeRemaining()
     }
 
-    private fun updateRingtoneLabel() {
-        if (!binding.switchSound.isChecked) {
-            binding.tvAlarmRingtone.text = "Muted (vibrate only)"
-            binding.tvAlarmRingtone.setTextColor(ContextCompat.getColor(this, R.color.text_tertiary))
-            return
-        }
-        binding.tvAlarmRingtone.text = selectedRingtoneTitle
-            ?.takeIf { it.isNotBlank() }
-            ?: prefs.defaultRingtoneTitle
-        binding.tvAlarmRingtone.setTextColor(ContextCompat.getColor(this, R.color.accent_primary))
-    }
-
     private fun updateSnoozeLabel() {
         if (!binding.switchSnooze.isChecked) {
             binding.tvSnoozeValue.text = "Off"
@@ -389,7 +349,7 @@ class AlarmEditActivity : AppCompatActivity() {
             ringtoneUri = selectedRingtoneUri,
             ringtoneTitle = selectedRingtoneTitle,
             vibrate = prefs.defaultVibrate,
-            soundEnabled = binding.switchSound.isChecked,
+            soundEnabled = true,
             snoozeEnabled = binding.switchSnooze.isChecked,
             snoozeSeconds = selectedSnoozeSeconds
         )
