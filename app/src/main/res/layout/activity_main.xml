@@ -179,6 +179,31 @@
                         android:background="@drawable/bg_nav_dot" />
                 </LinearLayout>
 
+                <!-- Notes tab (opens NotesActivity) -->
+                <LinearLayout
+                    android:id="@+id/tabNotes"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="Notes"
+                        android:src="@drawable/ic_nav_notes" />
+
+                    <View
+                        android:layout_width="5dp"
+                        android:layout_height="5dp"
+                        android:layout_marginTop="5dp"
+                        android:background="@android:color/transparent" />
+                </LinearLayout>
+
                 <!-- Settings tab (opens SettingsActivity) -->
                 <LinearLayout
                     android:id="@+id/btnSettings"

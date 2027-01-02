@@ -120,15 +120,46 @@ class AlarmEditActivity : AppCompatActivity() {
         }
     }
 
+    private val countdownHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val countdownTicker = object : Runnable {
+        override fun run() {
+            updateTimeRemaining()
+            countdownHandler.postDelayed(this, 15_000L)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        countdownHandler.post(countdownTicker)
+    }
+
+    override fun onPause() {
+        countdownHandler.removeCallbacks(countdownTicker)
+        super.onPause()
+    }
+
+    private fun updateTimeRemaining() {
+        val (hour24, minute) = getWheelTime24()
+        binding.tvTimeRemaining.text = AlarmScheduler.formatRemainingTime(
+            hour = hour24,
+            minute = minute,
+            repeatDays = repeatDays,
+            prefix = "Alarm in"
+        )
+    }
+
     private fun setupWheels() {
         binding.wheelHour.items = (1..12).map { String.format("%02d", it) }
         binding.wheelHour.wrapAround = true
+        binding.wheelHour.onValueChanged = { _, _ -> updateTimeRemaining() }
 
         binding.wheelMinute.items = (0..59).map { String.format("%02d", it) }
         binding.wheelMinute.wrapAround = true
+        binding.wheelMinute.onValueChanged = { _, _ -> updateTimeRemaining() }
 
         binding.wheelAmPm.items = listOf("AM", "PM")
         binding.wheelAmPm.wrapAround = false
+        binding.wheelAmPm.onValueChanged = { _, _ -> updateTimeRemaining() }
     }
 
     private fun setWheelTime24(hour24: Int, minute: Int) {
@@ -209,6 +240,7 @@ class AlarmEditActivity : AppCompatActivity() {
             }
         }
         binding.tvRepeatSummary.text = summary
+        updateTimeRemaining()
     }
 
     private fun updateRingtoneLabel() {

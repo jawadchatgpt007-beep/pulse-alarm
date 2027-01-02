@@ -57,7 +57,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:layout_marginBottom="18dp"
+                android:layout_marginBottom="6dp"
                 android:gravity="center"
                 android:orientation="horizontal">
 
@@ -86,6 +86,22 @@
                     android:layout_height="176dp"
                     android:layout_marginStart="6dp" />
             </LinearLayout>
+
+            <!-- Live countdown showing hours & minutes to go -->
+            <TextView
+                android:id="@+id/tvTimeRemaining"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_pill_soft"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="6dp"
+                android:text="Alarm in 0 hr 2 min"
+                android:textColor="@color/accent_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
             <!-- Card 1: Repeat days -->
             <com.google.android.material.card.MaterialCardView

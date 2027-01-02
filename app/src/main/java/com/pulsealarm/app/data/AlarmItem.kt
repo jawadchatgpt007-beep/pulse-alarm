@@ -21,7 +21,11 @@ data class AlarmItem(
     val soundEnabled: Boolean = true,
     val snoozeEnabled: Boolean = true,
     /** Snooze duration in seconds (supports both seconds and minutes). */
-    val snoozeSeconds: Int = 300
+    val snoozeSeconds: Int = 300,
+    /** True when created from the separate Notes reminder section. */
+    val isNote: Boolean = false,
+    /** Full text shown on the night-mode lock-screen popup when this note triggers. */
+    val noteText: String = ""
 ) {
     fun formattedTime(): Pair<String, String> {
         val amPm = if (hour < 12) "AM" else "PM"
@@ -69,6 +73,8 @@ data class AlarmItem(
         put("soundEnabled", soundEnabled)
         put("snoozeEnabled", snoozeEnabled)
         put("snoozeSeconds", snoozeSeconds)
+        put("isNote", isNote)
+        put("noteText", noteText)
     }
 
     companion object {
@@ -124,7 +130,9 @@ data class AlarmItem(
                 vibrate = obj.optBoolean("vibrate", true),
                 soundEnabled = obj.optBoolean("soundEnabled", true),
                 snoozeEnabled = obj.optBoolean("snoozeEnabled", true),
-                snoozeSeconds = snoozeSec.coerceIn(3, 3600)
+                snoozeSeconds = snoozeSec.coerceIn(3, 3600),
+                isNote = obj.optBoolean("isNote", false),
+                noteText = obj.optString("noteText", "")
             )
         }
     }

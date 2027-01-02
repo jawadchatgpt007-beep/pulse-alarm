@@ -66,6 +66,14 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
+        binding.tabNotes.setOnClickListener {
+            val intent = Intent(this, NotesActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            }
+            startActivity(intent)
+            overridePendingTransition(0, 0)
+        }
+
         binding.tabAlarm.setOnClickListener {
             binding.rvAlarms.smoothScrollToPosition(0)
         }
@@ -83,7 +91,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshAlarms() {
-        val alarms = repo.getAll()
+        val alarms = repo.getAll().filterNot { it.isNote }
         adapter.submitList(alarms)
         binding.emptyState.visibility = if (alarms.isEmpty()) View.VISIBLE else View.GONE
         binding.rvAlarms.visibility = if (alarms.isEmpty()) View.GONE else View.VISIBLE

@@ -21,6 +21,7 @@ object AlarmScheduler {
     const val EXTRA_SOUND_ENABLED = "extra_sound_enabled"
     const val EXTRA_SNOOZE_ENABLED = "extra_snooze_enabled"
     const val EXTRA_SNOOZE_SECONDS = "extra_snooze_seconds"
+    const val EXTRA_NOTE_TEXT = "extra_note_text"
 
     fun computeNextTriggerMillis(alarm: AlarmItem, nowMillis: Long = System.currentTimeMillis()): Long {
         val candidate = Calendar.getInstance().apply {
@@ -151,24 +152,58 @@ object AlarmScheduler {
         }
     }
 
-    fun getNextAlarmSummary(alarms: List<AlarmItem>): String? {
-        val enabled = alarms.filter { it.enabled }
-        if (enabled.isEmpty()) return null
-        val now = System.currentTimeMillis()
-        val nextMillis = enabled.minOf { computeNextTriggerMillis(it, now) }
-        val diff = (nextMillis - now).coerceAtLeast(0L)
+    fun formatRemainingTime(
+        hour: Int,
+        minute: Int,
+        repeatDays: Set<Int>,
+        prefix: String = "Alarm in",
+        nowMillis: Long = System.currentTimeMillis()
+    ): String {
+        val dummy = AlarmItem(id = 0, hour = hour, minute = minute, repeatDays = repeatDays)
+        val triggerAt = computeNextTriggerMillis(dummy, nowMillis)
+        val diff = (triggerAt - nowMillis).coerceAtLeast(0L)
         val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(diff)
         val days = totalMinutes / (24 * 60)
         val hours = (totalMinutes % (24 * 60)) / 60
         val mins = totalMinutes % 60
 
         return when {
-            days > 0 -> "Alarm will ring in ${days} d ${hours} hr"
-            hours > 0 && mins > 0 -> "Alarm will ring in ${hours} hr ${mins} min"
-            hours > 0 -> "Alarm will ring in ${hours} hr"
-            mins > 0 -> "Alarm will ring in ${mins} min"
-            else -> "Alarm will ring in less than a min"
+            days > 0 && mins > 0 -> "$prefix ${days} d ${hours} hr ${mins} min"
+            days > 0 && hours > 0 -> "$prefix ${days} d ${hours} hr"
+            days > 0 -> "$prefix ${days} d"
+            hours > 0 && mins > 0 -> "$prefix ${hours} hr ${mins} min"
+            hours > 0 -> "$prefix ${hours} hr"
+            mins > 0 -> "$prefix ${mins} min"
+            else -> "$prefix less than 1 min"
         }
+    }
+
+    fun getNextAlarmSummary(alarms: List<AlarmItem>): String? {
+        val enabled = alarms.filter { it.enabled }
+        if (enabled.isEmpty()) return null
+        val now = System.currentTimeMillis()
+        val nextItem = enabled.minBy { computeNextTriggerMillis(it, now) }
+        return formatRemainingTime(
+            hour = nextItem.hour,
+            minute = nextItem.minute,
+            repeatDays = nextItem.repeatDays,
+            prefix = "Alarm will ring in",
+            nowMillis = now
+        )
+    }
+
+    fun getNextNoteSummary(notes: List<AlarmItem>): String? {
+        val enabled = notes.filter { it.enabled }
+        if (enabled.isEmpty()) return null
+        val now = System.currentTimeMillis()
+        val nextItem = enabled.minBy { computeNextTriggerMillis(it, now) }
+        return formatRemainingTime(
+            hour = nextItem.hour,
+            minute = nextItem.minute,
+            repeatDays = nextItem.repeatDays,
+            prefix = "Next note in",
+            nowMillis = now
+        )
     }
 
     private fun buildTriggerPendingIntent(context: Context, alarmId: Int): PendingIntent {

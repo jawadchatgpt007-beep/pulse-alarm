@@ -34,6 +34,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val soundEnabled: Boolean
         val snoozeEnabled: Boolean
         val snoozeSeconds: Int
+        val noteText: String
 
         if (isTest) {
             label = intent.getStringExtra(AlarmScheduler.EXTRA_LABEL) ?: "Test Alarm"
@@ -47,21 +48,23 @@ class AlarmReceiver : BroadcastReceiver() {
             soundEnabled = intent.getBooleanExtra(AlarmScheduler.EXTRA_SOUND_ENABLED, true)
             snoozeEnabled = intent.getBooleanExtra(AlarmScheduler.EXTRA_SNOOZE_ENABLED, true)
             snoozeSeconds = intent.getIntExtra(AlarmScheduler.EXTRA_SNOOZE_SECONDS, prefs.defaultSnoozeSeconds)
+            noteText = intent.getStringExtra(AlarmScheduler.EXTRA_NOTE_TEXT) ?: ""
         } else {
             val alarm = repo.getById(alarmId) ?: return
-            label = alarm.label.ifBlank { "Alarm" }
+            label = alarm.label.ifBlank { if (alarm.isNote) "Note" else "Alarm" }
             durationSeconds = alarm.ringDurationSeconds ?: prefs.defaultRingDurationSeconds
             ringtoneUri = alarm.ringtoneUri ?: prefs.defaultRingtoneUri
             vibrate = alarm.vibrate
             soundEnabled = alarm.soundEnabled
             snoozeEnabled = alarm.snoozeEnabled
             snoozeSeconds = alarm.snoozeSeconds
+            noteText = if (alarm.isNote) alarm.noteText.trim() else ""
 
             if (alarm.repeatDays.isEmpty()) {
-                // One-time alarm: turn off after firing
+                // One-time alarm/note: turn off after firing
                 repo.setEnabled(alarm.id, false)
             } else {
-                // Repeating alarm: schedule the next occurrence
+                // Repeating alarm/note: schedule the next occurrence
                 AlarmScheduler.schedule(context, alarm)
             }
         }
@@ -76,6 +79,7 @@ class AlarmReceiver : BroadcastReceiver() {
             putExtra(AlarmScheduler.EXTRA_SOUND_ENABLED, soundEnabled)
             putExtra(AlarmScheduler.EXTRA_SNOOZE_ENABLED, snoozeEnabled)
             putExtra(AlarmScheduler.EXTRA_SNOOZE_SECONDS, snoozeSeconds.coerceIn(AppPreferences.MIN_SNOOZE_SECONDS, AppPreferences.MAX_SNOOZE_SECONDS))
+            putExtra(AlarmScheduler.EXTRA_NOTE_TEXT, noteText)
         }
         val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
         val handoffLock = pm.newWakeLock(

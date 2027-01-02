@@ -42,6 +42,17 @@
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
+            android:name=".ui.NotesActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
+            android:name=".ui.NoteEditActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.NotesActivity" />
+
+        <activity
             android:name=".ui.SettingsActivity"
             android:exported="false"
             android:parentActivityName=".ui.MainActivity" />

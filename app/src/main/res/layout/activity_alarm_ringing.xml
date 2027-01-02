@@ -58,6 +58,26 @@
         android:textSize="13sp"
         android:textStyle="bold" />
 
+    <!-- Shown ONLY for scheduled Note Alarms (hidden for regular alarms to stay ultra-minimalistic) -->
+    <ScrollView
+        android:id="@+id/noteScrollContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:maxHeight="260dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvPopupNoteText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:lineSpacingExtra="6dp"
+            android:paddingHorizontal="8dp"
+            android:textColor="@color/ring_text_primary"
+            android:textSize="22sp" />
+    </ScrollView>
+
     <View
         android:layout_width="0dp"
         android:layout_height="0dp"

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -21,7 +22,9 @@ class AlarmRingingActivity : AppCompatActivity() {
             val isRinging = intent.getBooleanExtra(AlarmRingingService.EXTRA_IS_RINGING, false)
             if (!isRinging) {
                 finish()
+                return
             }
+            applyNoteText(intent.getStringExtra(AlarmRingingService.EXTRA_NOTE_TEXT))
         }
     }
 
@@ -32,6 +35,8 @@ class AlarmRingingActivity : AppCompatActivity() {
         binding = ActivityAlarmRingingBinding.inflate(layoutInflater)
         setContentView(binding.root)
         EdgeToEdgeHelper.applySystemBarPadding(binding.root)
+
+        applyNoteText(intent.getStringExtra(AlarmRingingService.EXTRA_NOTE_TEXT))
 
         binding.btnDismiss.setOnClickListener {
             val stopIntent = Intent(this, AlarmRingingService::class.java).apply {
@@ -46,6 +51,17 @@ class AlarmRingingActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         enableLockScreenDisplay()
+        applyNoteText(intent.getStringExtra(AlarmRingingService.EXTRA_NOTE_TEXT))
+    }
+
+    private fun applyNoteText(raw: String?) {
+        val text = raw?.trim() ?: ""
+        if (text.isNotEmpty()) {
+            binding.tvPopupNoteText.text = text
+            binding.noteScrollContainer.visibility = View.VISIBLE
+        } else {
+            binding.noteScrollContainer.visibility = View.GONE
+        }
     }
 
     override fun onStart() {

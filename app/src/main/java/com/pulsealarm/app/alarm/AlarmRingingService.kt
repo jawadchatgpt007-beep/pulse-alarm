@@ -50,6 +50,7 @@ class AlarmRingingService : Service() {
     private var currentSoundEnabled: Boolean = true
     private var currentSnoozeEnabled: Boolean = true
     private var currentSnoozeSeconds: Int = 300
+    private var currentNoteText: String = ""
     private var lastNotifiedSecond: Int = -1
 
     private val tickRunnable = object : Runnable {
@@ -96,6 +97,7 @@ class AlarmRingingService : Service() {
                     AlarmScheduler.EXTRA_SNOOZE_SECONDS,
                     prefs.defaultSnoozeSeconds
                 ).coerceIn(AppPreferences.MIN_SNOOZE_SECONDS, AppPreferences.MAX_SNOOZE_SECONDS)
+                currentNoteText = intent.getStringExtra(AlarmScheduler.EXTRA_NOTE_TEXT)?.trim() ?: ""
                 startRinging()
             }
 
@@ -166,6 +168,7 @@ class AlarmRingingService : Service() {
             putExtra(EXTRA_REMAINING_MILLIS, remainingMillis)
             putExtra(EXTRA_SNOOZE_ENABLED, currentSnoozeEnabled)
             putExtra(EXTRA_SNOOZE_SECONDS, currentSnoozeSeconds)
+            putExtra(EXTRA_NOTE_TEXT, currentNoteText)
         }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -379,6 +382,7 @@ class AlarmRingingService : Service() {
             putExtra(EXTRA_REMAINING_MILLIS, remainingMillis)
             putExtra(EXTRA_SNOOZE_ENABLED, currentSnoozeEnabled)
             putExtra(EXTRA_SNOOZE_SECONDS, currentSnoozeSeconds)
+            putExtra(EXTRA_NOTE_TEXT, currentNoteText)
         }
 
         val fullScreenPending = PendingIntent.getActivity(
@@ -399,10 +403,17 @@ class AlarmRingingService : Service() {
         )
 
         val istTime = formatCurrentIst12Hour()
+        val notifTitle = "$istTime IST · $currentLabel"
+        val notifText = if (currentNoteText.isNotBlank()) {
+            currentNoteText
+        } else {
+            "Ringing — auto-stops in ${secondsLeft}s"
+        }
+
         val builder = NotificationCompat.Builder(this, PulseAlarmApp.CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_bell_ring)
-            .setContentTitle("$istTime IST · $currentLabel")
-            .setContentText("Ringing — auto-stops in ${secondsLeft}s")
+            .setContentTitle(notifTitle)
+            .setContentText(notifText)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -412,6 +423,10 @@ class AlarmRingingService : Service() {
             .setFullScreenIntent(fullScreenPending, true)
             .setContentIntent(fullScreenPending)
             .addAction(R.drawable.ic_stop, "Stop", stopPending)
+
+        if (currentNoteText.isNotBlank()) {
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(currentNoteText))
+        }
 
         if (currentSnoozeEnabled) {
             val snoozeIntent = Intent(this, AlarmRingingService::class.java).apply {
@@ -456,6 +471,7 @@ class AlarmRingingService : Service() {
             putExtra(EXTRA_REMAINING_MILLIS, remainingMillis)
             putExtra(EXTRA_SNOOZE_ENABLED, currentSnoozeEnabled)
             putExtra(EXTRA_SNOOZE_SECONDS, currentSnoozeSeconds)
+            putExtra(EXTRA_NOTE_TEXT, currentNoteText)
         }
         sendBroadcast(intent)
     }
@@ -477,6 +493,7 @@ class AlarmRingingService : Service() {
         const val EXTRA_REMAINING_MILLIS = "extra_remaining_millis"
         const val EXTRA_SNOOZE_ENABLED = "extra_snooze_enabled"
         const val EXTRA_SNOOZE_SECONDS = "extra_snooze_seconds"
+        const val EXTRA_NOTE_TEXT = "extra_note_text"
 
         private const val NOTIFICATION_ID = 4100
         private const val SUMMARY_NOTIFICATION_ID = 4101
